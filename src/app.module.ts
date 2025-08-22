@@ -12,7 +12,7 @@ import { join } from 'path';
               }), 
           ConfigModule.forRoot({
             isGlobal: true,
-          }),// const envVar = this.configService.get<string>('envVar');
+          }),
           TypeOrmModule.forRoot({
               type: (process.env.DB_TYPE as any) || "postgres",
               host: process.env.DB_HOST || "localhost",
@@ -23,7 +23,7 @@ import { join } from 'path';
               password: process.env.DB_PASSWORD || "postgres",
               database: process.env.DB_NAME || "03-typeorm-pg",
               autoLoadEntities: true,
-              synchronize: true,
+              synchronize: process.env.NODE_ENV !== 'production',
               logging:true
           }),
         ],

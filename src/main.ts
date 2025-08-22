@@ -3,7 +3,6 @@ import { AppModule } from './app.module';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 async function bootstrap() {
-    /*  */
 
     const logger: Logger = new Logger(
         "----- Bootstrap -----"
@@ -30,8 +29,9 @@ async function bootstrap() {
     );
 
     // Configuración de CORS
+    const corsOrigin = configService.get<string>('CORS_ORIGIN') || '*';
     app.enableCors({
-        origin: 'http://localhost:4200',
+        origin: corsOrigin,
         methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
         allowedHeaders: 'Content-Type, Accept',
         credentials: true,
