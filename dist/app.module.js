@@ -12,6 +12,8 @@ const config_1 = require("@nestjs/config");
 const serve_static_1 = require("@nestjs/serve-static");
 const typeorm_1 = require("@nestjs/typeorm");
 const path_1 = require("path");
+const users_module_1 = require("./users/users.module");
+const common_module_1 = require("./common/common.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -35,9 +37,11 @@ exports.AppModule = AppModule = __decorate([
                 password: process.env.DB_PASSWORD || "postgres",
                 database: process.env.DB_NAME || "03-typeorm-pg",
                 autoLoadEntities: true,
-                synchronize: true,
-                logging: true
+                synchronize: process.env.NODE_ENV !== "production",
+                logging: true,
             }),
+            users_module_1.UsersModule,
+            common_module_1.CommonModule,
         ],
         controllers: [],
         providers: [],
