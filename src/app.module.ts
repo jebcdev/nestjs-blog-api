@@ -24,6 +24,8 @@ import { PostsModule } from './posts/posts.module';
 import { CategoriesModule } from './categories/categories.module';
 import { AuthModule } from './auth/auth.module';
 
+
+
 /**
  * Decorador @Module que define la configuración del módulo raíz
  */

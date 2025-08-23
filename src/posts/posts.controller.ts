@@ -7,19 +7,25 @@ import {
     Param,
     Delete,
     ParseUUIDPipe,
+    UseGuards,
+    Req,
 } from "@nestjs/common";
 import { PostsService } from "./posts.service";
 import { CreatePostDto, UpdatePostDto } from "./dto/";
 import { handleErrors } from "@/common/utils";
+import { JwtAuthGuard } from "@/auth/guards/auth.guard";
+import type{ Request } from "express";
+
 
 @Controller("posts")
 export class PostsController {
     constructor(private readonly postsService: PostsService) {}
 
+    @UseGuards(JwtAuthGuard)
     @Post()
-    async create(@Body() createPostDto: CreatePostDto) {
+    async create(@Body() createPostDto: CreatePostDto,@Req()req:Request) {
         try {
-            return await this.postsService.create(createPostDto);
+            return await this.postsService.create(createPostDto,req);
         } catch (error) {
             handleErrors(error);
         }
@@ -43,18 +49,21 @@ export class PostsController {
         }
     }
 
+    @UseGuards(JwtAuthGuard)
     @Patch(":id")
     async update(
         @Param("id",ParseUUIDPipe) id: string,
-        @Body() updatePostDto: UpdatePostDto
+        @Body() updatePostDto: UpdatePostDto,
+        @Req() req: Request
     ) {
         try {
-            return await this.postsService.update(id, updatePostDto);
+            return await this.postsService.update(id, updatePostDto,req);
         } catch (error) {
             handleErrors(error);
         }
     }
 
+    @UseGuards(JwtAuthGuard)
     @Delete(":id")
     async remove(@Param("id",ParseUUIDPipe) id: string) {
         try {

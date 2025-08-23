@@ -78,9 +78,7 @@ export class UsersService {
     async findAll() {
         try {
             const users = await this.userRepository.find({
-                relations: [
-                    'posts'
-                ],
+                relations: ["posts"],
             });
             if (!users || users.length === 0) {
                 throw new NotFoundException("No users found");
@@ -121,20 +119,40 @@ export class UsersService {
 
     async update(id: string, updateUserDto: UpdateUserDto) {
         try {
-            const existUser = await this.userRepository.findOne({ where: { id } });
+            const existUser = await this.userRepository.findOne({
+                where: { id },
+            });
             if (!existUser) {
-                throw new NotFoundException(`User with ID ${id} not found`);
+                throw new NotFoundException(
+                    `User with ID ${id} not found`
+                );
             }
 
-            if (updateUserDto.role && !roleExists(updateUserDto.role)) {
-                throw new BadRequestException(`Invalid role: ${updateUserDto.role}`);
+            if (
+                updateUserDto.role &&
+                !roleExists(updateUserDto.role)
+            ) {
+                throw new BadRequestException(
+                    `Invalid role: ${updateUserDto.role}`
+                );
             }
 
             // Validar email duplicado
-            if (updateUserDto.email && updateUserDto.email !== existUser.email) {
-                const userWithSameEmail = await this.userRepository.findOne({ where: { email: updateUserDto.email } });
-                if (userWithSameEmail && userWithSameEmail.id !== id) {
-                    throw new BadRequestException(`Email "${updateUserDto.email}" is already in use by another user`);
+            if (
+                updateUserDto.email &&
+                updateUserDto.email !== existUser.email
+            ) {
+                const userWithSameEmail =
+                    await this.userRepository.findOne({
+                        where: { email: updateUserDto.email },
+                    });
+                if (
+                    userWithSameEmail &&
+                    userWithSameEmail.id !== id
+                ) {
+                    throw new BadRequestException(
+                        `Email "${updateUserDto.email}" is already in use by another user`
+                    );
                 }
             }
 
@@ -147,8 +165,10 @@ export class UsersService {
                 });
             } catch (dbError) {
                 // Captura errores de base de datos, como violación de unicidad
-                if (dbError.code === '23505') {
-                    throw new BadRequestException('Email must be unique');
+                if (dbError.code === "23505") {
+                    throw new BadRequestException(
+                        "Email must be unique"
+                    );
                 }
                 throw dbError;
             }
@@ -157,26 +177,34 @@ export class UsersService {
                 throw new BadRequestException("Error updating user");
             }
 
-            return await this.userRepository.findOne({ where: { id: updatedUser.id }, relations: ["posts"] });
+            return await this.userRepository.findOne({
+                where: { id: updatedUser.id },
+                relations: ["posts"],
+            });
         } catch (error) {
             handleErrors(error);
         }
     }
 
-
     async remove(id: string) {
         try {
             // Validar que el ID es un UUID válido
             if (!isUUID(id)) {
-                throw new BadRequestException("Invalid user ID format");
+                throw new BadRequestException(
+                    "Invalid user ID format"
+                );
             }
 
             // Buscar usuario por ID
-            const user = await this.userRepository.findOne({ where: { id } });
+            const user = await this.userRepository.findOne({
+                where: { id },
+            });
 
             // Si no se encuentra, lanzar excepción
             if (!user) {
-                throw new NotFoundException(`User with ID ${id} not found`);
+                throw new NotFoundException(
+                    `User with ID ${id} not found`
+                );
             }
 
             // Eliminar el usuario
@@ -187,7 +215,9 @@ export class UsersService {
                 throw new BadRequestException("Error deleting user");
             }
 
-            return { message: `User with ID ${id} deleted successfully` };
+            return {
+                message: `User with ID ${id} deleted successfully`,
+            };
         } catch (error) {
             handleErrors(error);
         }

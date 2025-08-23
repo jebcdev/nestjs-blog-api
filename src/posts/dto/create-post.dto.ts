@@ -68,8 +68,8 @@ export class CreatePostDto {
      * Author ID (User ID)
      * References the user creating the post
      */
-    @IsUUID("4", { message: "Author ID must be a valid UUID" })
-    authorId: string;
+    /* @IsUUID("4", { message: "Author ID must be a valid UUID" })
+    authorId: string; */
 
      /**
      * Array de IDs de categorías para asociar al post

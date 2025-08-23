@@ -4,6 +4,7 @@ import {
     Injectable,
     NotFoundException,
     ForbiddenException,
+    Req,
 } from "@nestjs/common";
 // Decorador para inyección de repositorios TypeORM
 import { InjectRepository } from "@nestjs/typeorm";
@@ -18,6 +19,7 @@ import { Post } from "./entities/post.entity";
 import { User } from "@/users/entities/user.entity";
 import { handleErrors } from "@/common/utils";
 import { Category } from "@/categories/entities/category.entity";
+import type { Request } from "express";
 
 @Injectable()
 export class PostsService {
@@ -30,18 +32,9 @@ export class PostsService {
         private readonly categoriesRepository: Repository<Category>
     ) {}
 
-    async create(createPostDto: CreatePostDto) {
+    async create(createPostDto: CreatePostDto, @Req() req: Request) {
         try {
-            // Verificar que el autor (usuario) existe
-            const author = await this.usersRepository.findOne({
-                where: { id: createPostDto.authorId },
-            });
-
-            if (!author) {
-                throw new NotFoundException(
-                    `Author with ID ${createPostDto.authorId} not found`
-                );
-            }
+            const author = req.user as User;
 
             // Verificar y obtener las categorías si se proporcionaron
             let categories: Category[] = [];
@@ -134,7 +127,7 @@ export class PostsService {
         }
     }
 
-    async update(id: string, updatePostDto: UpdatePostDto) {
+    async update(id: string, updatePostDto: UpdatePostDto, @Req() req: Request) {
         try {
             // Validar que el ID es un UUID válido
             if (!isUUID(id)) {
@@ -154,19 +147,19 @@ export class PostsService {
                     `Post with ID ${id} not found`
                 );
             }
-
+            const author = req.user as User;
             // Si se está actualizando el autor, verificar que existe
             if (
-                updatePostDto.authorId &&
-                updatePostDto.authorId !== existingPost.author.id
+                author.id &&
+                author.id !== existingPost.author.id
             ) {
                 const newAuthor = await this.usersRepository.findOne({
-                    where: { id: updatePostDto.authorId },
+                    where: { id: author.id },
                 });
 
                 if (!newAuthor) {
                     throw new NotFoundException(
-                        `Author with ID ${updatePostDto.authorId} not found`
+                        `Author with ID ${author.id} not found`
                     );
                 }
             }
@@ -178,18 +171,18 @@ export class PostsService {
 
                 // Si se cambió el autor, actualizar la relación
                 if (
-                    updatePostDto.authorId &&
-                    updatePostDto.authorId !== existingPost.author.id
+                    author.id &&
+                    author.id !== existingPost.author.id
                 ) {
                     const newAuthor =
                         await this.usersRepository.findOne({
-                            where: { id: updatePostDto.authorId },
+                            where: { id: author.id },
                         });
-                    updateData.authorId = newAuthor?.id;
+                    
                 }
 
                 // Remover authorId del objeto de actualización ya que usamos la relación
-                delete updateData.authorId;
+                
 
                 updatedPost = await this.postsRepository.save({
                     ...existingPost,

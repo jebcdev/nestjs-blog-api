@@ -180,6 +180,7 @@ export const handleErrors = (
     context?: string,
     customMessages?: Record<string, string>
 ): never => {
+    console.clear();
     const logger = new Logger("ErrorHandler");
 
     // Log del error original para debugging

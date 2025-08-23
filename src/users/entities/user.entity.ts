@@ -11,7 +11,6 @@ import {
     OneToMany,
 } from "typeorm";
 
-
 /**
  * @class User
  * @description
@@ -161,8 +160,7 @@ export class User {
      * Un usuario puede tener múltiples posts
      */
     @OneToMany(() => Post, (post) => post.author)
-    posts:Post[];
-
+    posts: Post[];
 
     /**
      * Método para obtener el nombre completo del usuario
@@ -188,5 +186,45 @@ export class User {
         return `https://api.dicebear.com/7.x/initials/svg?seed=${seed}&backgroundColor=random`;
     }
 
-    
+    /**
+     * Comprueba si el usuario es READER
+     */
+    isReader(): boolean {
+        return this.role === UserRole.READER;
+    }
+
+    /**
+     * Comprueba si el usuario es AUTHOR
+     */
+    isAuthor(): boolean {
+        return this.role === UserRole.AUTHOR;
+    }
+
+    /**
+     * Comprueba si el usuario es EDITOR
+     */
+    isEditor(): boolean {
+        return this.role === UserRole.EDITOR;
+    }
+
+    /**
+     * Comprueba si el usuario es MODERATOR
+     */
+    isModerator(): boolean {
+        return this.role === UserRole.MODERATOR;
+    }
+
+    /**
+     * Comprueba si el usuario es ADMIN
+     */
+    isAdmin(): boolean {
+        return this.role === UserRole.ADMIN;
+    }
+
+    /**
+     * Comprueba si el usuario es SUPER_ADMIN
+     */
+    isSuperAdmin(): boolean {
+        return this.role === UserRole.SUPER_ADMIN;
+    }
 }
