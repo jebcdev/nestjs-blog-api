@@ -20,6 +20,7 @@ import { join } from "path";
 import { UsersModule } from "./users/users.module";
 // Importa el módulo común para utilidades compartidas
 import { CommonModule } from "./common/common.module";
+import { PostsModule } from './posts/posts.module';
 
 /**
  * Decorador @Module que define la configuración del módulo raíz
@@ -55,6 +56,7 @@ import { CommonModule } from "./common/common.module";
         UsersModule,
         // Importa el módulo común para utilidades compartidas
         CommonModule,
+        PostsModule,
     ],
     // Controladores globales (vacío por defecto)
     controllers: [],

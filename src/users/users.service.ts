@@ -68,6 +68,7 @@ export class UsersService {
             // Retornar la tarea completa con relaciones cargadas
             return await this.userRepository.findOne({
                 where: { id: savedUser.id },
+                relations: ["posts"],
             });
         } catch (error) {
             handleErrors(error);
@@ -76,7 +77,11 @@ export class UsersService {
 
     async findAll() {
         try {
-            const users = await this.userRepository.find();
+            const users = await this.userRepository.find({
+                relations: [
+                    'posts'
+                ],
+            });
             if (!users || users.length === 0) {
                 throw new NotFoundException("No users found");
             }
@@ -98,6 +103,7 @@ export class UsersService {
             // Buscar usuario por ID
             const user = await this.userRepository.findOne({
                 where: { id },
+                relations: ["posts"],
             });
 
             // Si no se encuentra, lanzar excepción
@@ -151,7 +157,7 @@ export class UsersService {
                 throw new BadRequestException("Error updating user");
             }
 
-            return await this.userRepository.findOne({ where: { id: updatedUser.id } });
+            return await this.userRepository.findOne({ where: { id: updatedUser.id }, relations: ["posts"] });
         } catch (error) {
             handleErrors(error);
         }
@@ -200,6 +206,7 @@ export class UsersService {
         // Buscar usuario por email
         const user = await this.userRepository.findOne({
             where: { email },
+            relations: ["posts"],
         });
 
         // Si no se encuentra, lanzar excepción

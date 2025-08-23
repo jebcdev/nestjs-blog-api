@@ -1,4 +1,5 @@
 import { UserRole } from "@/common/enums/user-roles.enum";
+import { Post } from "@/posts/entities/post.entity";
 import {
     Entity,
     PrimaryGeneratedColumn,
@@ -7,6 +8,7 @@ import {
     UpdateDateColumn,
     Index,
     DeleteDateColumn,
+    OneToMany,
 } from "typeorm";
 
 
@@ -69,6 +71,7 @@ export class User {
         type: "varchar",
         length: 100,
         nullable: false,
+        name: "last_name",
     })
     lastname: string;
 
@@ -94,8 +97,9 @@ export class User {
         type: "text",
         nullable: true,
         default: null,
+        name: "avatar_url",
     })
-    avatar?: string;
+    avatarUrl?: string;
 
     /**
      * Contraseña hasheada del usuario
@@ -127,6 +131,7 @@ export class User {
     @CreateDateColumn({
         type: "timestamp",
         default: () => "CURRENT_TIMESTAMP",
+        name: "created_at",
     })
     createdAt: Date;
 
@@ -138,6 +143,7 @@ export class User {
         type: "timestamp",
         default: () => "CURRENT_TIMESTAMP",
         onUpdate: "CURRENT_TIMESTAMP",
+        name: "updated_at",
     })
     updatedAt: Date;
 
@@ -146,13 +152,16 @@ export class User {
      * Si el usuario es eliminado, se asigna la fecha; si es null, el usuario está activo
      */
     @DeleteDateColumn({
-        type: "timestamp",
-        default: () => "CURRENT_TIMESTAMP",
-        onUpdate: "CURRENT_TIMESTAMP",
+        name: "deleted_at",
     })
     deletedAt: Date;
 
-    
+    /**
+     * Relación uno a muchos con la entidad Post
+     * Un usuario puede tener múltiples posts
+     */
+    @OneToMany(() => Post, (post) => post.author)
+    posts:Post[];
 
 
     /**
@@ -169,8 +178,8 @@ export class User {
      * @returns string URL del avatar
      */
     getAvatar(): string {
-        if (this.avatar) {
-            return this.avatar;
+        if (this.avatarUrl) {
+            return this.avatarUrl;
         }
 
         // Genera un avatar aleatorio usando DiceBear Avatars (servicio CDN gratuito)
