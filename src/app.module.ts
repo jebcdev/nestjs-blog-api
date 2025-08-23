@@ -21,6 +21,8 @@ import { UsersModule } from "./users/users.module";
 // Importa el módulo común para utilidades compartidas
 import { CommonModule } from "./common/common.module";
 import { PostsModule } from './posts/posts.module';
+import { CategoriesModule } from './categories/categories.module';
+import { AuthModule } from './auth/auth.module';
 
 /**
  * Decorador @Module que define la configuración del módulo raíz
@@ -57,6 +59,8 @@ import { PostsModule } from './posts/posts.module';
         // Importa el módulo común para utilidades compartidas
         CommonModule,
         PostsModule,
+        CategoriesModule,
+        AuthModule,
     ],
     // Controladores globales (vacío por defecto)
     controllers: [],

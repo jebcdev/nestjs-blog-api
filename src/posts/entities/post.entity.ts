@@ -8,8 +8,11 @@ import {
     DeleteDateColumn,
     ManyToOne,
     JoinColumn,
+    ManyToMany,
+    JoinTable,
 } from "typeorm";
 
+import { Category } from "@/categories/entities/category.entity";
 /**
  * @class Post
  * @description
@@ -120,4 +123,25 @@ export class Post {
     @ManyToOne(() => User, (user) => user.posts, { nullable: false })
     @JoinColumn({ name: "author_id" })
     author: User;
+
+    /**
+     * Relación muchos a muchos con la entidad Category
+     * Un post puede tener múltiples categorías y una categoría puede tener múltiples posts
+     */
+    @ManyToMany(() => Category, (category) => category.posts, {
+        cascade: true,
+        eager: false,
+    })
+    @JoinTable({
+        name: "posts_categories", // Nombre de la tabla intermedia
+        joinColumn: {
+            name: "post_id",
+            referencedColumnName: "id",
+        },
+        inverseJoinColumn: {
+            name: "category_id",
+            referencedColumnName: "id",
+        },
+    })
+    categories: Category[];
 }

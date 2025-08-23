@@ -17,14 +17,17 @@ import { CreatePostDto, UpdatePostDto } from "./dto/";
 import { Post } from "./entities/post.entity";
 import { User } from "@/users/entities/user.entity";
 import { handleErrors } from "@/common/utils";
+import { Category } from "@/categories/entities/category.entity";
 
 @Injectable()
 export class PostsService {
     constructor(
-        @InjectRepository(User) 
+        @InjectRepository(User)
         private readonly usersRepository: Repository<User>,
-        @InjectRepository(Post) 
+        @InjectRepository(Post)
         private readonly postsRepository: Repository<Post>,
+        @InjectRepository(Category)
+        private readonly categoriesRepository: Repository<Category>
     ) {}
 
     async create(createPostDto: CreatePostDto) {
@@ -40,32 +43,46 @@ export class PostsService {
                 );
             }
 
+            // Verificar y obtener las categorías si se proporcionaron
+            let categories: Category[] = [];
+            if (
+                createPostDto.categoryIds &&
+                createPostDto.categoryIds.length > 0
+            ) {
+                categories =
+                    await this.categoriesRepository.findByIds(
+                        createPostDto.categoryIds
+                    );
+
+                if (
+                    categories.length !==
+                    createPostDto.categoryIds.length
+                ) {
+                    throw new NotFoundException(
+                        "One or more categories not found"
+                    );
+                }
+            }
+
             // Crear la nueva instancia del post
             const newPost = this.postsRepository.create({
-                ...createPostDto,
+                title: createPostDto.title,
+                content: createPostDto.content,
+                coverImageUrl: createPostDto.coverImageUrl,
+                isDraft: createPostDto.isDraft,
                 author: author,
+                categories: categories,
             });
 
-            console.clear();
-            console.log({newPost});
-
-            // Verificar que el post se creó correctamente
-            if (!newPost) {
-                throw new BadRequestException("Error creating post");
-            }
-
             // Guardar el post en la base de datos
-            const savedPost = await this.postsRepository.save(newPost);
-
-            // Verificar que se guardó correctamente
-            if (!savedPost) {
-                throw new BadRequestException("Error saving post");
-            }
+            const savedPost = await this.postsRepository.save(
+                newPost
+            );
 
             // Retornar el post completo con relaciones cargadas
             return await this.postsRepository.findOne({
                 where: { id: savedPost.id },
-                relations: ["author"],
+                relations: ["author", "categories"],
             });
         } catch (error) {
             handleErrors(error);
@@ -75,7 +92,7 @@ export class PostsService {
     async findAll() {
         try {
             const posts = await this.postsRepository.find({
-                relations: ["author"],
+                relations: ["author", "categories"],
                 order: { createdAt: "DESC" },
             });
 
@@ -93,18 +110,22 @@ export class PostsService {
         try {
             // Validar que el ID es un UUID válido
             if (!isUUID(id)) {
-                throw new BadRequestException("Invalid post ID format");
+                throw new BadRequestException(
+                    "Invalid post ID format"
+                );
             }
 
             // Buscar post por ID con relaciones
             const post = await this.postsRepository.findOne({
                 where: { id },
-                relations: ["author"],
+                relations: ["author", "categories"],
             });
 
             // Si no se encuentra, lanzar excepción
             if (!post) {
-                throw new NotFoundException(`Post with ID ${id} not found`);
+                throw new NotFoundException(
+                    `Post with ID ${id} not found`
+                );
             }
 
             return post;
@@ -117,7 +138,9 @@ export class PostsService {
         try {
             // Validar que el ID es un UUID válido
             if (!isUUID(id)) {
-                throw new BadRequestException("Invalid post ID format");
+                throw new BadRequestException(
+                    "Invalid post ID format"
+                );
             }
 
             // Buscar el post existente
@@ -127,11 +150,16 @@ export class PostsService {
             });
 
             if (!existingPost) {
-                throw new NotFoundException(`Post with ID ${id} not found`);
+                throw new NotFoundException(
+                    `Post with ID ${id} not found`
+                );
             }
 
             // Si se está actualizando el autor, verificar que existe
-            if (updatePostDto.authorId && updatePostDto.authorId !== existingPost.author.id) {
+            if (
+                updatePostDto.authorId &&
+                updatePostDto.authorId !== existingPost.author.id
+            ) {
                 const newAuthor = await this.usersRepository.findOne({
                     where: { id: updatePostDto.authorId },
                 });
@@ -147,12 +175,16 @@ export class PostsService {
             let updatedPost;
             try {
                 const updateData = { ...updatePostDto };
-                
+
                 // Si se cambió el autor, actualizar la relación
-                if (updatePostDto.authorId && updatePostDto.authorId !== existingPost.author.id) {
-                    const newAuthor = await this.usersRepository.findOne({
-                        where: { id: updatePostDto.authorId },
-                    });
+                if (
+                    updatePostDto.authorId &&
+                    updatePostDto.authorId !== existingPost.author.id
+                ) {
+                    const newAuthor =
+                        await this.usersRepository.findOne({
+                            where: { id: updatePostDto.authorId },
+                        });
                     updateData.authorId = newAuthor?.id;
                 }
 
@@ -173,7 +205,7 @@ export class PostsService {
 
             return await this.postsRepository.findOne({
                 where: { id: updatedPost.id },
-                relations: ["author"],
+                relations: ["author", "categories"],
             });
         } catch (error) {
             handleErrors(error);
@@ -184,15 +216,21 @@ export class PostsService {
         try {
             // Validar que el ID es un UUID válido
             if (!isUUID(id)) {
-                throw new BadRequestException("Invalid post ID format");
+                throw new BadRequestException(
+                    "Invalid post ID format"
+                );
             }
 
             // Buscar post por ID
-            const post = await this.postsRepository.findOne({ where: { id } });
+            const post = await this.postsRepository.findOne({
+                where: { id },
+            });
 
             // Si no se encuentra, lanzar excepción
             if (!post) {
-                throw new NotFoundException(`Post with ID ${id} not found`);
+                throw new NotFoundException(
+                    `Post with ID ${id} not found`
+                );
             }
 
             // Eliminar el post (soft delete)
@@ -203,7 +241,9 @@ export class PostsService {
                 throw new BadRequestException("Error deleting post");
             }
 
-            return { message: `Post with ID ${id} deleted successfully` };
+            return {
+                message: `Post with ID ${id} deleted successfully`,
+            };
         } catch (error) {
             handleErrors(error);
         }
@@ -216,7 +256,9 @@ export class PostsService {
         try {
             // Validar que el ID es un UUID válido
             if (!isUUID(authorId)) {
-                throw new BadRequestException("Invalid author ID format");
+                throw new BadRequestException(
+                    "Invalid author ID format"
+                );
             }
 
             // Verificar que el autor existe
@@ -233,7 +275,7 @@ export class PostsService {
             // Buscar posts del autor
             const posts = await this.postsRepository.find({
                 where: { author: { id: authorId } },
-                relations: ["author"],
+                relations: ["author", "categories"],
                 order: { createdAt: "DESC" },
             });
 
@@ -250,7 +292,7 @@ export class PostsService {
         try {
             const posts = await this.postsRepository.find({
                 where: { isDraft: false },
-                relations: ["author"],
+                relations: ["author", "categories"],
                 order: { publishedAt: "DESC" },
             });
 
@@ -267,7 +309,7 @@ export class PostsService {
         try {
             const posts = await this.postsRepository.find({
                 where: { isDraft: true },
-                relations: ["author"],
+                relations: ["author", "categories"],
                 order: { createdAt: "DESC" },
             });
 

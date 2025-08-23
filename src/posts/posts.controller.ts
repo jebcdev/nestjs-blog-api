@@ -6,6 +6,7 @@ import {
     Patch,
     Param,
     Delete,
+    ParseUUIDPipe,
 } from "@nestjs/common";
 import { PostsService } from "./posts.service";
 import { CreatePostDto, UpdatePostDto } from "./dto/";
@@ -34,7 +35,7 @@ export class PostsController {
     }
 
     @Get(":id")
-    async findOne(@Param("id") id: string) {
+    async findOne(@Param("id",ParseUUIDPipe) id: string) {
         try {
             return await this.postsService.findOne(id);
         } catch (error) {
@@ -44,7 +45,7 @@ export class PostsController {
 
     @Patch(":id")
     async update(
-        @Param("id") id: string,
+        @Param("id",ParseUUIDPipe) id: string,
         @Body() updatePostDto: UpdatePostDto
     ) {
         try {
@@ -55,7 +56,7 @@ export class PostsController {
     }
 
     @Delete(":id")
-    async remove(@Param("id") id: string) {
+    async remove(@Param("id",ParseUUIDPipe) id: string) {
         try {
             return await this.postsService.remove(id);
         } catch (error) {

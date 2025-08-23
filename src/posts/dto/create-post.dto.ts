@@ -6,6 +6,7 @@ import {
     MinLength,
     MaxLength,
     IsUrl,
+    IsArray,
 } from "class-validator";
 
 /**
@@ -69,4 +70,15 @@ export class CreatePostDto {
      */
     @IsUUID("4", { message: "Author ID must be a valid UUID" })
     authorId: string;
+
+     /**
+     * Array de IDs de categorías para asociar al post
+     */
+    @IsOptional()
+    @IsArray({ message: "Categories must be an array" })
+    @IsUUID("4", { 
+        each: true, 
+        message: "Each category ID must be a valid UUID" 
+    })
+    categoryIds?: string[];
 }
