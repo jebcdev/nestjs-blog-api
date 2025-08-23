@@ -1,0 +1,365 @@
+{
+	"info": {
+		"_postman_id": "7684ba88-1c10-4190-b533-b16306ad85f1",
+		"name": "nestjs-blog-api",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30338624",
+		"_collection_link": "https://apiteam-3441.postman.co/workspace/NestJS~55f92029-45ce-4d61-a068-f5a23f6b9d41/collection/30338624-7684ba88-1c10-4190-b533-b16306ad85f1?action=share&source=collection_link&creator=30338624"
+	},
+	"item": [
+		{
+			"name": "users",
+			"item": [
+				{
+					"name": "create",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "// {\r\n//     \"name\":\"Esteban\",\r\n//     \"lastname\":\"Benjumea\",\r\n//     \"email\":\"jebcdev@gmail.com\",\r\n//     \"password\":\"#1234AbcD\",\r\n//     \"role\":\"super_admin\"\r\n// }\r\n\r\n{\r\n    \"name\":\"Juan\",\r\n    \"lastname\":\"Correa\",\r\n    \"email\":\"esteban5tael@gmail.com\",\r\n    \"password\":\"#1234AbcD\",\r\n    \"role\":\"super_admin\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "findAll",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\":\"Esteban\",\r\n    \"lastname\":\"Benjumea\",\r\n    \"email\":\"jebcdev@gmail.com\",\r\n    \"password\":\"#1234AbcD\",\r\n    \"role\":\"super_admin\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "findOne",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\":\"Esteban\",\r\n    \"lastname\":\"Benjumea\",\r\n    \"email\":\"jebcdev@gmail.com\",\r\n    \"password\":\"#1234AbcD\",\r\n    \"role\":\"super_admin\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/99fb7b36-53e6-442b-a3ba-0a687be7081a",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"99fb7b36-53e6-442b-a3ba-0a687be7081a"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "update",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n       \"role\":\"asdfasdfasdf\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/99fb7b36-53e6-442b-a3ba-0a687be7081a",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"99fb7b36-53e6-442b-a3ba-0a687be7081a"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "remove",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n       \"role\":\"asdfasdfasdf\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/99fb7b36-53e6-442b-a3ba-0a687be7081a",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"99fb7b36-53e6-442b-a3ba-0a687be7081a"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "posts",
+			"item": [
+				{
+					"name": "create",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\r\n{\r\n    \"title\": \"Mi primer post sobre NestJS y TypeORM\",\r\n    \"content\": \"Este es el contenido completo del post donde explico cómo crear una API REST con NestJS, TypeORM y PostgreSQL. En este tutorial veremos paso a paso cómo configurar las entidades, servicios y controladores para crear un blog completo con funcionalidades CRUD.\",\r\n    \"coverImageUrl\": \"https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80\",\r\n    \"isDraft\": false,\r\n    \"authorId\": \"8eefe5c4-7cc4-4159-9aa4-11b75f3e8b89\",\r\n    \"categoryIds\": [\r\n        \"e8580f2c-7407-4303-99a7-4bbd0eb96b0a\",\r\n        \"ca469418-8f33-4eef-98d4-02a69776dd1f\",\r\n        \"8e779489-7203-4770-ab24-a1faa536853b\"\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/posts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "findAll",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"title\": \"Cómo usar NestJS con TypeORM\",\r\n  \"content\": \"En este post aprenderás a integrar NestJS con TypeORM para crear APIs robustas.\",\r\n  \"coverImageUrl\": \"https://mi-cdn.com/imagenes/nestjs-typeorm.png\",\r\n  \"isDraft\": false,\r\n  \"authorId\": \"25164b94-a13d-426d-9386-957257294ae6\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/posts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"posts"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "categories",
+			"item": [
+				{
+					"name": "create",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const categories = [\r",
+									"    \"Tecnología\",\r",
+									"    \"Programación\", \r",
+									"    \"JavaScript\",\r",
+									"    \"TypeScript\",\r",
+									"    \"NestJS\",\r",
+									"    \"React\",\r",
+									"    \"Node.js\",\r",
+									"    \"Base de Datos\",\r",
+									"    \"Frontend\",\r",
+									"    \"Backend\"\r",
+									"];\r",
+									"\r",
+									"categories.forEach((categoryName, index) => {\r",
+									"    setTimeout(() => {\r",
+									"        pm.sendRequest({\r",
+									"            url: pm.environment.get(\"baseUrl\") + \"/categories\",\r",
+									"            method: 'POST',\r",
+									"            header: {\r",
+									"                'Content-Type': 'application/json',\r",
+									"            },\r",
+									"            body: {\r",
+									"                mode: 'raw',\r",
+									"                raw: JSON.stringify({\r",
+									"                    name: categoryName\r",
+									"                })\r",
+									"            }\r",
+									"        }, (err, res) => {\r",
+									"            if (err) {\r",
+									"                console.log(`Error creando ${categoryName}:`, err);\r",
+									"            } else {\r",
+									"                console.log(`✅ ${categoryName} creada:`, res.json());\r",
+									"            }\r",
+									"        });\r",
+									"    }, index * 500);\r",
+									"});\r",
+									"\r",
+									"// AGREGAR ESTA LÍNEA:\r",
+									"pm.execution.skipRequest();"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/categories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"categories"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "findAll",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/categories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"categories"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "auth",
+			"item": [
+				{
+					"name": "login",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"email\":\"esteban5tael@gmail.com\",\r\n    \"password\":\"#1234AbcD\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
